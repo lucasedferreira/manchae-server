@@ -1,0 +1,83 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String
+  pronouns     String?
+  bio          String?
+  emoji        String?   // e.g. "💖"
+  avatarUrl    String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  binders      Binder[]
+  photocards   Photocard[]
+  wishlist     WishlistItem[]
+  groupsFollow GroupFollow[]
+
+  @@map("users")
+}
+
+model GroupFollow {
+  id         Int     @id @default(autoincrement())
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     Int
+  name       String
+  isFavorite Boolean @default(false)
+  
+  @@map("group_follows")
+}
+
+model Binder {
+  id        Int         @id @default(autoincrement())
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  name      String
+  icon      String      // emoji or icon id
+  color     String?     // optional color hex
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  
+  photocards Photocard[]
+  
+  @@map("binders")
+}
+
+model Photocard {
+  id        Int      @id @default(autoincrement())
+  binder    Binder?  @relation(fields: [binderId], references: [id], onDelete: Cascade)
+  binderId  Int?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  name      String?
+  imageUrl  String
+  isForSale Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("photocards")
+}
+
+model WishlistItem {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  name      String?
+  imageUrl  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("wishlist_items")
+}

@@ -1,0 +1,40 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:13
+    container_name: manchae_db
+    environment:
+      POSTGRES_USER: manchae
+      POSTGRES_PASSWORD: manchae123
+      POSTGRES_DB: manchae
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - manchae_network
+
+  backend:
+    build: .
+    container_name: manchae_backend
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://manchae:manchae123@postgres:5432/manchae
+      - IMGBB_API_KEY=${IMGBB_API_KEY}
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+    networks:
+      - manchae_network
+    command: npm run start:dev
+
+volumes:
+  postgres_data:
+
+networks:
+  manchae_network:
+    driver: bridge
