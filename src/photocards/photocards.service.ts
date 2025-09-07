@@ -62,6 +62,60 @@ export class PhotocardsService {
         });
     }
 
+    async findAllByUsername(
+        username: string,
+        filters?: { isForSale?: boolean; binderId?: number; q?: string }
+    ) {
+        const user = await this.prisma.user.findUnique({
+            where: { username },
+            select: { id: true },
+        });
+
+        if (!user) {
+            throw new NotFoundException("User not found");
+        }
+
+        const where: any = { userId: user.id };
+
+        if (filters?.isForSale !== undefined) {
+            where.isForSale = filters.isForSale;
+        }
+
+        if (filters?.binderId) {
+            where.binderId = filters.binderId;
+        }
+
+        if (filters?.q) {
+            where.OR = [
+                { name: { contains: filters.q, mode: "insensitive" } },
+                { description: { contains: filters.q, mode: "insensitive" } },
+            ];
+        }
+
+        return this.prisma.photocard.findMany({
+            where,
+            include: {
+                binder: {
+                    select: {
+                        id: true,
+                        name: true,
+                        icon: true,
+                        color: true,
+                    },
+                },
+                user: {
+                    select: {
+                        id: true,
+                        username: true,
+                        avatarUrl: true,
+                        emoji: true,
+                    },
+                },
+            },
+            orderBy: { createdAt: "desc" },
+        });
+    }
+
     async findOne(id: number, userId: number) {
         const photocard = await this.prisma.photocard.findUnique({
             where: { id },

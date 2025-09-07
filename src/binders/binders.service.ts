@@ -63,6 +63,59 @@ export class BindersService {
         return binder;
     }
 
+    async findAllByUsername(username: string) {
+        const user = await this.prisma.user.findUnique({
+            where: { username },
+            include: {
+                binders: {
+                    include: {
+                        _count: {
+                            select: { photocards: true },
+                        },
+                    },
+                    orderBy: { createdAt: "desc" },
+                },
+            },
+        });
+
+        if (!user) {
+            throw new NotFoundException("User not found");
+        }
+
+        return user.binders;
+    }
+
+    async findOneByUsername(username: string, binderId: number) {
+        const binder = await this.prisma.binder.findFirst({
+            where: {
+                id: binderId,
+                user: {
+                    username: username,
+                },
+            },
+            include: {
+                _count: {
+                    select: { photocards: true },
+                },
+                photocards: {
+                    orderBy: { createdAt: "desc" },
+                },
+                user: {
+                    select: {
+                        id: true,
+                        username: true
+                    },
+                },
+            },
+        });
+
+        if (!binder) {
+            throw new NotFoundException("Binder not found");
+        }
+
+        return binder;
+    }
+
     async update(id: number, userId: number, updateBinderDto: UpdateBinderDto) {
         const binder = await this.validateBinderOwnership(id, userId);
 

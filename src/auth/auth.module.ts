@@ -5,6 +5,7 @@ import { AuthService } from "./auth.service";
 import { AuthController } from "./auth.controller";
 import { PrismaModule } from "../shared/prisma/prisma.module";
 import { JwtStrategy } from "./strategies/jwt.strategy";
+import { Reflector } from "@nestjs/core";
 
 @Module({
     imports: [
@@ -16,7 +17,7 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
                 signOptions: {
                     expiresIn: configService.get<string>(
                         "JWT_EXPIRATION",
-                        "7d"
+                        "90d"
                     ),
                 },
             }),
@@ -24,6 +25,6 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
         }),
     ],
     controllers: [AuthController],
-    providers: [AuthService, JwtStrategy],
+    providers: [AuthService, JwtStrategy, Reflector],
 })
 export class AuthModule {}

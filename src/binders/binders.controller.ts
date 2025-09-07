@@ -13,6 +13,7 @@ import { BindersService } from "./binders.service";
 import { CreateBinderDto } from "./dto/create-binder.dto";
 import { UpdateBinderDto } from "./dto/update-binder.dto";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { Public } from "../auth/decorators/public.decorator";
 
 @Controller("binders")
 @UseGuards(JwtAuthGuard)
@@ -32,6 +33,21 @@ export class BindersController {
     @Get(":id")
     findOne(@Request() req, @Param("id") id: string) {
         return this.bindersService.findOne(+id, req.user.userId);
+    }
+
+    @Get("user/:username")
+    @Public()
+    findAllByUsername(@Param("username") username: string) {
+        return this.bindersService.findAllByUsername(username);
+    }
+
+    @Get("user/:username/:id")
+    @Public()
+    findOneByUsername(
+        @Param("username") username: string,
+        @Param("id") id: string
+    ) {
+        return this.bindersService.findOneByUsername(username, +id);
     }
 
     @Patch(":id")
